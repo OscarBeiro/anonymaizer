@@ -13,6 +13,7 @@ _Working version: 0.19.0-dev._
 - Support for documents in Portuguese, Catalan and Basque.
 - Portuguese tax numbers, citizen card numbers, phone numbers and addresses are now detected.
 - On the hosted site you can choose between AI models after seeing the download size.
+- Local AI detection now runs on documents longer than 100,000 characters, up to the same 2,000,000-character limit as the built-in detectors.
 
 ### Bugs
 

@@ -1,6 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { NerClient, NER_IDLE_TIMEOUT_MS } from './nerClient';
-import { NER_LONG_DOCUMENT_CHARS, NER_MAX_CHARS } from './nerLimits';
+import { NER_LONG_DOCUMENT_CHARS } from './nerLimits';
+import { PROCESSING_LIMITS } from '../core/processingLimits';
 class FakeWorker extends EventTarget {
   static instances: FakeWorker[] = [];
   terminated = false;
@@ -30,11 +31,21 @@ it('separates worker replies by request ID and rejects cancellation once', async
 });
 it('rejects an oversized model input before starting a worker', async () => {
   vi.stubGlobal('Worker', FakeWorker);
-  await expect(new NerClient().runNer('x'.repeat(NER_MAX_CHARS + 1), vi.fn())).rejects.toThrow('limited');
+  await expect(new NerClient().runNer('x'.repeat(PROCESSING_LIMITS.inputCharacters + 1), vi.fn())).rejects.toThrow('limited');
   expect(FakeWorker.instances).toHaveLength(0);
 });
+it('accepts 150,000 characters: it reaches the worker', async () => {
+  vi.stubGlobal('Worker', FakeWorker);
+  const client = new NerClient();
+  const run = client.runNer('x'.repeat(150_000), vi.fn());
+  const worker = FakeWorker.instances[0];
+  expect(worker.requests).toHaveLength(1);
+  worker.result(worker.requests[0].requestId);
+  await expect(run).resolves.toMatchObject({ entities: [] });
+  client.terminate();
+});
 it('asks for confirmation below the size it refuses', () => {
-  expect(NER_LONG_DOCUMENT_CHARS).toBeLessThan(NER_MAX_CHARS);
+  expect(NER_LONG_DOCUMENT_CHARS).toBeLessThan(PROCESSING_LIMITS.inputCharacters);
 });
 it('times out on silence, not on a long scan that keeps reporting windows', async () => {
   vi.useFakeTimers();
