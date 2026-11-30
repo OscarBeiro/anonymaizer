@@ -305,9 +305,9 @@ that later packs are mostly data:
 - Tests also cover: day/month words are not NAMEs, `Rúa do Hórreo 12` is an
   ADDRESS, and a GL-only profile has no Spanish-only stopword effects.
 
-### [ ] P42 — Lift the 100,000-character model limit
+### [x] P42 — Lift the 100,000-character model limit
 
-Status 2026-11-19: not done — `src/lib/nerLimits.ts` still has `NER_MAX_CHARS = 100_000`, used by `nerClient.ts`. Note `planNerWindows` named below no longer exists (see P38); the worker chunks with `chunkText`.
+Status 2026-11-30: done (PR #22). `NER_MAX_CHARS` is gone; `nerClient.ts` guards with `PROCESSING_LIMITS.inputCharacters` (2,000,000). Tests: the client accepts 150k and rejects the shared limit + 1; `chunkText` over a 500k fixture gives complete `nerCoverage`. Browser (headless Chrome, preview build with the dev download override, nym-small seeded into the model cache): a 150,000-character document scanned 235/235 windows in 120 s (~118 windows/min), with live "part N of 235" progress, a working mid-scan cancel and "scanned all 150,000 characters". Not checked: the package import UI on this branch (needs PR #21's fixes), a text over 2,000,000 characters in the browser (unit-tested only). The long-document warning now says "several minutes or much longer". At this throughput 2,000,000 characters is about 25 minutes; speed is M7's. Note `planNerWindows` named below no longer exists (see P38); the worker chunks with `chunkText`.
 
 Planned 2026-10-30. Long documents fail with "NER is limited to 100,000
 characters." The model is not what limits the length: the check is a guard in
