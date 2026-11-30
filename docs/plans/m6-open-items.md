@@ -59,8 +59,9 @@ None is merged; merge in that order.
       `VAT_PATTERNS.PT` checks only the shape, not the NIF mod-11 checksum.
 - [ ] French and German still have detection profiles but no packs. Italian
       (pack + IT jurisdiction) is planned as P43.
-- [ ] NER rejects texts over 100,000 characters (`src/lib/nerClient.ts` guard,
-      not a model limit). Planned as P42, to run first.
+- [x] NER rejects texts over 100,000 characters (`src/lib/nerClient.ts` guard,
+      not a model limit). Planned as P42, to run first. (Done 2026-11-30, PR #22:
+      shared 2,000,000-character limit.)
 
 ## 4. Housekeeping
 
