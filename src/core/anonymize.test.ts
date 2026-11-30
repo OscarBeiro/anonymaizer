@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { anonymize, anonymizeWithNer } from './anonymize';
+import { anonymize, anonymizeWithNer, dropNerSpansInsideRuleSpans } from './anonymize';
 import { applyEnabledMappings } from './apply';
 import type { NerEntity } from './ner';
-import type { CustomDictionaryRule } from './types';
+import { RUNG, type CustomDictionaryRule, type DetectedSpan } from './types';
 
 const entityFor = (text: string, source: string, entityGroup: string, score: number): NerEntity => {
   const start = source.indexOf(text);
@@ -133,6 +133,45 @@ describe('anonymizeWithNer', () => {
     expect(nameMappings[0].variants).toEqual(
       expect.arrayContaining(['Laura Ferreiro', 'Laura Ferreiro Iglesias']),
     );
+  });
+});
+
+describe('model hits inside a longer rule name (name leak with the model on)', () => {
+  // Shapes from a nym-small run: the model marked only "Brais" (confident) and
+  // "Taboada" (low-confidence COMPANY); the rule matched the whole name.
+  const text = 'El martes Uxía Seoane se reunió con Brais Taboada Lema en Ourense.';
+
+  it('keeps the rule name when the model only marks part of it', () => {
+    expect(anonymize(text, []).anonymizedText).not.toContain('Taboada');
+    const entities = [entityFor('Brais', text, 'PER', 0.99), entityFor('Taboada', text, 'ORG', 0.5)];
+    const { anonymizedText } = anonymizeWithNer(text, [], entities);
+    expect(anonymizedText).not.toMatch(/Brais|Taboada|Lema/u);
+  });
+
+  it('still lets a model span with the same bounds supersede the rule', () => {
+    const { mappings } = anonymizeWithNer(text, [], [entityFor('Brais Taboada Lema', text, 'PER', 0.97)]);
+    expect(mappings.find((m) => m.originalText === 'Brais Taboada Lema')).toMatchObject({ source: 'ner', enabled: true });
+  });
+});
+
+describe('dropNerSpansInsideRuleSpans', () => {
+  const s = (start: number, end: number, extra: Partial<DetectedSpan> = {}): DetectedSpan =>
+    ({ start, end, text: 'x'.repeat(end - start), category: 'NAME', confidence: 1, source: 'regex', rung: RUNG.NAME, ...extra });
+  const ner = (start: number, end: number) => s(start, end, { source: 'ner', rung: RUNG.NER });
+
+  it('drops spans strictly inside, keeps equal, crossing and outside spans', () => {
+    const rules = [s(10, 30), s(50, 60)];
+    const kept = dropNerSpansInsideRuleSpans([ner(10, 15), ner(20, 30), ner(12, 18), ner(10, 30), ner(25, 35), ner(40, 45), ner(50, 60)], rules);
+    expect(kept.map((x) => [x.start, x.end])).toEqual([[10, 30], [25, 35], [40, 45], [50, 60]]);
+  });
+
+  it('finds the container when a shorter rule span starts later', () => {
+    expect(dropNerSpansInsideRuleSpans([ner(12, 20)], [s(0, 40), s(5, 8)])).toEqual([]);
+  });
+
+  it('ignores shields and disabled rule spans', () => {
+    const rules = [s(0, 40, { shield: true }), s(0, 40, { enabled: false })];
+    expect(dropNerSpansInsideRuleSpans([ner(5, 10)], rules)).toHaveLength(1);
   });
 });
 

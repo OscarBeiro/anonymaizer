@@ -24,6 +24,7 @@ _Working version: 0.19.0-dev._
 - The restored text no longer loads images or other remote content from an AI reply.
 - The portable version and local copies no longer offer the AI model download, which needs the internet.
 - Saved web pages highlight placeholders in the TICGAL blue instead of the old purple.
+- With the AI model on, parts of names that the built-in detectors had hidden could be left visible. They stay hidden now.
 
 ## 0.18.6 — 2026-11-01
 

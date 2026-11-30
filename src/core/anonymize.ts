@@ -39,6 +39,38 @@ export const anonymize = (
  * NER results are merged into the §4a ladder — is fully unit-testable
  * without ever loading transformers.js or an ONNX model.
  */
+/**
+ * Drops each model span that lies strictly inside a longer, enabled rule span.
+ * Arbitration drops a losing span whole, so a short model hit ("Brais") that
+ * outranked the rule's longer NAME ("Brais Taboada Lema") left the rest of the
+ * name in clear text. A model span with the same or wider bounds still wins.
+ */
+export const dropNerSpansInsideRuleSpans = (nerSpans: DetectedSpan[], ruleSpans: DetectedSpan[]): DetectedSpan[] => {
+  const rules = ruleSpans.filter((span) => !span.shield && span.enabled !== false).sort((a, b) => a.start - b.start);
+  if (!rules.length) return nerSpans;
+  // maxEnd[i]: the furthest end among rules[0..i], so containment is a binary search.
+  const maxEnd: number[] = [];
+  for (const [i, span] of rules.entries()) maxEnd.push(Math.max(span.end, i ? maxEnd[i - 1] : 0));
+  // Index of the last rule whose start is < start (strict) or <= start.
+  const lastBefore = (start: number, inclusive: boolean): number => {
+    let lo = 0;
+    let hi = rules.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >>> 1;
+      if (inclusive ? rules[mid].start <= start : rules[mid].start < start) lo = mid + 1;
+      else hi = mid;
+    }
+    return lo - 1;
+  };
+  return nerSpans.filter((span) => {
+    const startsAtOrBefore = lastBefore(span.start, true);
+    const startsBefore = lastBefore(span.start, false);
+    const inside = (startsAtOrBefore >= 0 && maxEnd[startsAtOrBefore] > span.end)
+      || (startsBefore >= 0 && maxEnd[startsBefore] >= span.end);
+    return !inside;
+  });
+};
+
 export const anonymizeWithNer = (
   text: string,
   rules: CustomDictionaryRule[],
@@ -49,11 +81,11 @@ export const anonymizeWithNer = (
   model: string | { id: string; labelMap: NerLabelMap; thresholds: Readonly<Record<string, number>> } = 'Xenova/bert-base-NER',
 ): PipelineResult => {
   const spec = typeof model === 'string' ? { id: model, labelMap: BERT_LABEL_MAP, thresholds: {} } : model;
-  const candidates = [
+  const ruleCandidates = [
     ...manualSpans,
     ...dictionarySpans(text, rules, settings),
     ...runAllDetectors(text, settings, profile),
-    ...mapNerEntitiesToSpans(nerEntities, spec.id, spec.labelMap, spec.thresholds, text).filter((span) => isCategoryOn(settings, span.category)),
   ];
-  return runDetectionPipeline(text, candidates);
+  const nerSpans = mapNerEntitiesToSpans(nerEntities, spec.id, spec.labelMap, spec.thresholds, text).filter((span) => isCategoryOn(settings, span.category));
+  return runDetectionPipeline(text, [...ruleCandidates, ...dropNerSpansInsideRuleSpans(nerSpans, ruleCandidates)]);
 };
