@@ -174,7 +174,7 @@ A model that fails stays experimental; keep an explicit rules-only mode.
 
 ### [ ] D — Evidence-backed selection and future server reuse
 
-Status 2026-11-19: open — BERT stays the default, nym-small is an experimental opt-in (P40); the offline cold/warm browser run is not green.
+Status 2026-11-19: open — BERT stays the default, nym-small is an experimental opt-in (P40); the offline cold/warm browser run went green on 2026-11-23.
 
 Publish the evaluation matrix and select a default only after gates A–C. Do not
 ship all candidates or download two models by default. Preserve pure span/label
