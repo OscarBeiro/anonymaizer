@@ -76,7 +76,13 @@ export const buildMappings = (spans: DetectedSpan[]): MappingItem[] => {
   for (const span of byOffset) {
     const key = dedupKeyFor(span);
     const existing = byKey.get(key);
-    if (existing) continue;
+    if (existing) {
+      // One mapping stands for every occurrence, so one confident occurrence
+      // turns it on: a disabled first hit ("Taboada", low-confidence model
+      // COMPANY) must not leave later confident ones unmasked.
+      if (!existing.enabled && span.enabled !== false) Object.assign(existing, { enabled: true, confidence: span.confidence, source: span.source });
+      continue;
+    }
 
     const count = (counters.get(span.category) ?? 0) + 1;
     counters.set(span.category, count);

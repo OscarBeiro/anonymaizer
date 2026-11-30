@@ -55,6 +55,20 @@ describe('buildMappings', () => {
   });
 });
 
+describe('buildMappings — enabled state across occurrences', () => {
+  it('turns a mapping on when a later occurrence is enabled, though the first was not', () => {
+    const low = span({ start: 0, end: 7, text: 'Taboada', category: 'COMPANY', source: 'ner', confidence: 0.5, rung: RUNG.NER_LOW, enabled: false });
+    const sure = span({ start: 20, end: 27, text: 'Taboada', category: 'COMPANY', source: 'ner', confidence: 0.9, rung: RUNG.NER });
+    expect(buildMappings([low, sure])[0]).toMatchObject({ enabled: true, confidence: 0.9 });
+  });
+
+  it('stays off when every occurrence is disabled', () => {
+    const a = span({ start: 0, end: 4, text: 'ACME', category: 'COMPANY', enabled: false });
+    const b = span({ start: 10, end: 14, text: 'ACME', category: 'COMPANY', enabled: false });
+    expect(buildMappings([a, b])[0].enabled).toBe(false);
+  });
+});
+
 describe('applySpans', () => {
   it('substitutes right-to-left so earlier offsets stay valid', () => {
     const text = 'foo bar baz';
