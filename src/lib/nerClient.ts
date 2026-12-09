@@ -1,7 +1,7 @@
 import type { NerEntity } from '../core/ner';
 import type { NerCoverage } from '../core/nerWindows';
 import type { NerWorkerRequest, NerWorkerResponse } from '../workers/ner.worker';
-import { NER_MAX_CHARS } from './nerLimits';
+import { PROCESSING_LIMITS } from '../core/processingLimits';
 // M06-02: the worker reports each window it finishes, so the timeout is on
 // silence, not on the whole run. A whole-run limit also counted the ~104 MB
 // download and cut off long documents that were still making progress.
@@ -15,7 +15,7 @@ export class NerClient {
   private serial = 0;
   runNer(text: string, onStatus: (status: NerStatus) => void, { allowDownload = false, modelId = 'bert-base-ner' }: NerRunOptions = {}): Promise<NerScanResult> {
     if (this.pending.size) this.terminate();
-    if (text.length > NER_MAX_CHARS) return Promise.reject(new Error(`NER is limited to ${NER_MAX_CHARS.toLocaleString('en')} characters.`));
+    if (text.length > PROCESSING_LIMITS.inputCharacters) return Promise.reject(new Error(`NER is limited to ${PROCESSING_LIMITS.inputCharacters.toLocaleString('en')} characters.`));
     const requestId = ++this.serial;
     return new Promise((resolve, reject) => {
       this.worker ??= new Worker(new URL('../workers/ner.worker.ts', import.meta.url), { type: 'module' });

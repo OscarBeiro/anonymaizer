@@ -9,6 +9,7 @@ _Working version: 0.19.0-dev._
 
 ### Features
 
+- P42, NER length limit: removed `NER_MAX_CHARS` (100,000) from `nerLimits.ts`; `nerClient.ts` now guards with the shared `PROCESSING_LIMITS.inputCharacters` (2,000,000), so one limit governs rules and the model. `NER_LONG_DOCUMENT_CHARS` (25,000 confirmation) is unchanged. The 100,000 caps in `session.ts`/`roundTrip.ts` bound one mapping value and stay. Tests: client accepts 150k and rejects limit + 1; `chunkText` over a 500k fixture gives full `nerCoverage`. Browser check (progress, cancel on 1 MB) not yet done.
 - TICGAL rebrand (design: Claude Design canvas, direction A "Veil" with the C "Swap" icon):
   - Logo: TICGAL Azul `#658bc5` disc with white two-way arrows. `src/components/AppMark.tsx` replaces the "A" tile in the app header, site header and legal pages; `public/favicon.svg` (was Vite's placeholder) is the same drawing. New token `--color-on-brand`.
   - Colours (`src/styles/tokens.css`): text is TICGAL Azul intenso `#2a5698` and darker shades (`--color-text` `#1f3f70`, `--color-text-muted` `#3f5f92`), accent `#2a5698`, borders Azul T `#a9c6e9`, new `--color-brand-light` (Azul C `#9bc9ed`). Dark theme accent is Azul C. `tokens.test.ts` AA checks pass unchanged.

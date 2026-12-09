@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { aggregateBioTokens, chunkText, computeTokenOffsets, mergeChunkEntities, mapNerEntitiesToSpans, NER_CONFIDENCE_THRESHOLD, type NerEntity, type RawNerToken } from './ner';
+import { nerCoverage } from './nerWindows';
 import { RUNG } from './types';
 import { arbitrateSpans } from './span';
 
@@ -352,5 +353,16 @@ describe('mergeChunkEntities', () => {
     const merged = mergeChunkEntities([{ start: 0, entities: [e(5, 9, 0.7)] }, { start: 0, entities: [e(5, 9, 0.95)] }]);
     expect(merged).toHaveLength(1);
     expect(merged[0].score).toBe(0.95);
+  });
+});
+
+describe('chunkText over a long document', () => {
+  it('produces windows that cover a 500,000-character text fully', () => {
+    const text = Array.from({ length: 30_000 }, (_, i) => `Ana Lema vive en Lugo ${i}.`).join(' ').slice(0, 500_000);
+    const chunks = chunkText(text);
+    const windows = chunks.map((c) => ({ start: c.start, end: c.start + c.text.length }));
+    const coverage = nerCoverage(text.length, windows);
+    expect(text.length).toBe(500_000);
+    expect(coverage).toMatchObject({ complete: true });
   });
 });
