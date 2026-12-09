@@ -20,8 +20,8 @@ session, because that is where the iteration happens.
 | M4a — Export & detection control | [`m4a-export-control.md`](done/m4a-export-control.md) | done |
 | M4b — Pseudonymization & localization | [`m4b-pseudonym-i18n.md`](done/m4b-pseudonym-i18n.md) | done (P12–P13); P14–P15 moved to M6 |
 | M5 — Polish & public beta | [`m5-polish-beta.md`](done/m5-polish-beta.md) | done (launch checklist in P20/P22) |
-| M6 — Languages: i18n, detection packs and multilingual NER | [`m6-language-packs.md`](m6-language-packs.md) | in progress (2026-11-19: P24–P26, P28, P38, P39, P41 done; P40 pending its offline browser run (gate D); P42 done 2026-11-30 (PR #22); P14, P15, P23, P27, P43, P44 open; open items in [`m6-open-items.md`](m6-open-items.md)) |
-| M6 model review — browser runtime and candidate selection | [`M06-01-Browser-local-model-review-plan.md`](M06-01-Browser-local-model-review-plan.md) | in progress (gate A done; B and C partly done; D open: offline cold/warm browser run not green) |
+| M6 — Languages: i18n, detection packs and multilingual NER | [`m6-language-packs.md`](m6-language-packs.md) | in progress (2026-11-30: P24–P26, P28, P38–P42 done; P40's hosted-path check still open; P14, P15, P23, P27, P43, P44 open; open items in [`m6-open-items.md`](m6-open-items.md)) |
+| M6 model review — browser runtime and candidate selection | [`M06-01-Browser-local-model-review-plan.md`](M06-01-Browser-local-model-review-plan.md) | in progress (gate A done; B and C partly done; D open: offline cold/warm run green 2026-11-23, default-model selection pending) |
 | M6 detection quality — evaluation corpus, NER coverage, Galician rule fixes | [`M06-02-Detection-quality-plan.md`](M06-02-Detection-quality-plan.md) | tasks 1–3 done; task 4 (model) open, tracked in P39/P40 |
 | M6 transformers correction and lockfile audit | [`08-m6-transformers-correction.md`](done/08-m6-transformers-correction.md) | done (version bump obsolete under 0.19.0-dev) |
 | M6 review fixes — merge leak, remote images, persistence, CI | [`M06-03-Review-fixes-plan.md`](done/M06-03-Review-fixes-plan.md) | done (task 5 deferred to launch, see below) |

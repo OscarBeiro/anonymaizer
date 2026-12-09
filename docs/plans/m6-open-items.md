@@ -8,14 +8,18 @@ None is merged; merge in that order.
 
 ## 1. P40 gate D — offline cold/warm browser run (blocks closing P40)
 
-- [ ] `scripts/p40-browser.mjs` has never completed a green run. It got through
+- [x] `scripts/p40-browser.mjs` has never completed a green run. (Done 2026-11-23:
+      green run, 7 checks, 0 external requests; see P40 status in
+      [m6-language-packs.md](m6-language-packs.md).) It got through
       package import and the cold scan across several fixes (wrong cache key for
       `config.json`, the `env.fetch` guard blocking same-origin `/ort/`, a race in
       the script itself); the last run was cut off. Re-download the small model
       files (≈151 MB, see `src/core/nerModels.ts` for sizes and hashes), rerun
       with the commands in the script header, and fix what is left.
-- [ ] Tick P40 (`[~]` → `[x]`) and gate D in M06-01 only after a full green run
-      with zero blocked external requests.
+- [x] Tick P40 (`[~]` → `[x]`) and gate D in M06-01 only after a full green run
+      with zero blocked external requests. (P40 ticked 2026-11-23. M06-01 gate D
+      also covers default-model selection after gates A–C, so it stays open; its
+      status line records the green run.)
 - [ ] Also verify the hosted path: opt-in confirmation with size, download from
       the model host, cancel mid-download, quota error, retry after failure,
       delete while another tab holds the database (should report, not claim success).
